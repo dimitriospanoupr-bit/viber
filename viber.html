@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Άνοιγμα στο Viber</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;text-align:center;margin:0;padding:48px 16px;background:#f4f6f9;color:#333}
+  .card{max-width:420px;margin:0 auto;background:#fff;border-radius:10px;padding:32px 20px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  h1{font-size:20px;margin:0 0 22px 0;color:#7360F2}
+  a.btn{display:block;background:#7360F2;color:#fff;text-decoration:none;font-weight:bold;font-size:20px;padding:16px 20px;border-radius:6px}
+  .num{margin-top:20px;font-size:14px;color:#777}
+  .num a{color:#555}
+  .err{color:#b00020;font-size:16px}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>Viber</h1>
+  <a class="btn" id="btn" href="#">Άνοιγμα στο Viber</a>
+  <div class="num" id="num"></div>
+</div>
+<script>
+(function () {
+  var card = document.getElementById('card');
+  var raw = new URLSearchParams(location.search).get('n') || '';
+  var n = raw.replace(/[^\d]/g, '');
+  // Greek mobile without country code (10 digits starting with 69) -> add 30
+  if (n.length === 10 && n.charAt(0) === '6') n = '30' + n;
+  if (n.indexOf('00') === 0) n = n.slice(2);
+  if (n.length < 8 || n.length > 15) {
+    card.innerHTML = '<p class="err">Δεν βρέθηκε έγκυρος αριθμός τηλεφώνου.</p>';
+    return;
+  }
+  var target = 'viber://chat?number=%2B' + n;
+  var btn = document.getElementById('btn');
+  btn.href = target;
+  var pretty = '+' + n;
+  var numEl = document.getElementById('num');
+  numEl.innerHTML = 'Τηλέφωνο: <a href="tel:+' + n + '"></a>';
+  numEl.querySelector('a').textContent = pretty;
+  // Immediate redirect on phones/tablets only; on desktop just show the button.
+  var ua = navigator.userAgent || '';
+  var isMobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isMobile) {
+    setTimeout(function () { window.location.href = target; }, 150);
+  }
+})();
+</script>
+</body>
+</html>
